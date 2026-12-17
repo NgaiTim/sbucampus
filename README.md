@@ -1,5 +1,5 @@
 # Seawolf Sim
-
+https://ngaitim.github.io/sbucampus/
 A pixel-art walk around Stony Brook University that runs in the browser. Unofficial fan project.
 
 **To play:** open `index.html`. There is nothing to install and no server to run. To host it, upload the folder (without `tools/`) to any static host, such as GitHub Pages.
