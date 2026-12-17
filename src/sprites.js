@@ -65,6 +65,8 @@
   S.stopSign = fromText(['rrrrrrr', 'rwwwwwr', 'rwrwrwr', 'rwwwwwr', 'rrrrrrr', '...g...', '...g...', '...g...', '...g...', '...g...', '...g...', '...g...', '...g...'], M);
   S.bikeRack = fromText(['nnnnnnnnnnnn', '.k..k..k..k.', 'kgkkgkkgkkgk', 'k.kk.kk.kk.k'], M);
   S.umbrella = fromText(['.......k.......', '.....RrrrR.....', '...RrrRrrRrrR..', '..RrrrRrrrRrrR.', '.RrrrrRrrrrRrrR', '.q.qrrqrrrqrrq.', '.......k.......', '.......k.......', '...uuuuuuuuu...', '..u...uuu...u..', '..u....u....u..'], { k: hex('#d8d4cc'), R: hex('#c93a40'), r: hex('#ee5d62'), q: hex('#a82c33'), u: hex('#b32026') });
+  S.umbrellaPink = fromText(['.......k.......', '.....RrrrR.....', '...RrrRrrRrrR..', '..RrrrRrrrRrrR.', '.RrrrrRrrrrRrrR', '.q.qrrqrrrqrrq.', '.......k.......', '.......k.......', '...uuuuuuuuu...', '..u...uuu...u..', '..u....u....u..'], { k: hex('#d8d4cc'), R: hex('#d95577'), r: hex('#f285a0'), q: hex('#b23e5e'), u: hex('#b32026') });
+  S.goal = fromText(['kkkkkkkkkkkkkkkk', 'kn.n.n.n.n.n.n.k', 'k.n.n.n.n.n.n.nk', 'kn.n.n.n.n.n.n.k', 'k.n.n.n.n.n.n.nk', 'kn.n.n.n.n.n.n.k', 'k.n.n.n.n.n.n.nk', 'k..............k'], { k: hex('#f4f4f0'), n: hex('#c9cbc6') });
   S.shrub = fromText(['..aab...', '.aabbab.', 'abbabbbc', 'bbabbbcc', '.bcccc..'], { a: hex('#7fa64a'), b: hex('#5c8a3c'), c: hex('#3c6430') });
   S.planter = fromText(['...r..r..r..r...', '..rrrrrrrrrrrr..', '...r..r..r..r...', '..rrrrrrrrrrrr..', '.ogrggrggrggrgg.', 'zggggogggggogggz', 'zmmmmmmmmmmmmmmz', '.zzzzzzzzzzzzzz.'], { r: hex('#c2403c'), g: hex('#4f8a3e'), o: hex('#f0962e'), z: hex('#b9bec4'), m: hex('#8f959c') });
   S.hallSign = fromText(['kkkkk', 'kwwkk', 'kkwwk', 'kwwkk', 'kkwwk', 'kwwkk', 'kkwwk', 'kwwkk', 'kkkkk', 'kkkkk', 'kkkkk'], M);

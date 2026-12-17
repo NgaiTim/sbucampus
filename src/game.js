@@ -13,7 +13,7 @@
 
   // ---- state
   let save = {}; try { save = JSON.parse(localStorage.seawolf || '{}'); } catch { /* storage blocked: play without saving */ }
-  const start = [1172, 1140]; // on the Academic Mall
+  const start = [1046, 1163]; // SAC Plaza, outside the Student Activities Center
   const me = { x: (+Q.get('x') || save.x || start[0]) * P, y: (+Q.get('y') || save.y || start[1]) * P, dir: 'down', step: 0, moving: false, bike: false, fly: false, alt: 0, land: null, vx: 0, vy: 0 };
   const game = S.game = { me, seen: new Set(save.seen || []), goal: null, route: null, hour: Q.has('hour') ? +Q.get('hour') : save.hour ?? 9.2, speed: 1, playing: false, grades: save.grades || [], klass: null, look: { ...S.defaultLook, ...save.look } };
   if (Q.get('season') || save.season) W.setSeason(Q.get('season') || save.season);

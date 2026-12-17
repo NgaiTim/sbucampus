@@ -1,8 +1,11 @@
 // Hand-made corrections, keyed by OSM name. This is the place to fix what the sources get wrong.
 
+// Buildings in OSM that are not built yet: left out of the game, so the ground shows what was there before.
+export const SKIP = ['New Engineering Building'];
+
 // Heights in metres. The LiDAR is from 2014, so anything newer (or under construction) needs one here.
 export const HEIGHT = {
-  'New Engineering Building': 20, 'Seawolves Village': 20, 'Tabler Quad New Residential Hall': 20,
+  'Seawolves Village': 10.5, 'Tabler Quad New Residential Hall': 15,
   'Athletic Indoor Practice Facility': 18, 'Institute for Advanced Computational Science': 9,
   'Kenneth P. LaValle Athletic Stadium': 7, 'Health Sciences': 4,
   'Tubman Hall': 20, 'New Computer Science': 15,
@@ -22,7 +25,7 @@ export const STYLE = [
   [/earth & space/i, 'brutalist'],                // [src] beton brut
   [/health sciences tower|hospital tower|basic sciences tower/i, 'tower'],
   [/health sciences center|medical|hospital/i, 'hospital'],
-  [/simons center|laufer|ihub|wireless|advanced energy|discovery center|hilton|arena|advanced computational|new engineering/i, 'glass'],
+  [/simons center|laufer|ihub|wireless|advanced energy|discovery center|hilton|arena|advanced computational/i, 'glass'],
   [/library|staller|administration$|social and behav|javits|physics|math tower|life sciences|molecular|educational comm|university hosp/i, 'concrete'],
   [/parking garage/i, 'garage'],
   [/stadium/i, 'stands'],
@@ -61,6 +64,39 @@ export const LANDMARKS = [
   ['schiff', 'Ashley Schiff Preserve', 'Ashley Schiff Park Preserve', 'Woods in the middle of campus, named for a professor who loved them.'],
 ];
 
+// ---- shape helpers (metres) ----
+// A rectangle: centre, length along the bearing, depth across it. deg = bearing clockwise from east (the campus grid runs at about 9).
+export function rect(cx, cy, len, dep, deg = 9) {
+  const a = deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), r = v => Math.round(v * 10) / 10;
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [r(cx + s * len / 2 * ux - t * dep / 2 * uy), r(cy + s * len / 2 * uy + t * dep / 2 * ux)]);
+}
+// A ring sector: centre, inner and outer radius, from angle a0 to a1 (degrees clockwise from east, y down).
+export function arc(cx, cy, r0, r1, a0, a1, n = 8) {
+  const pts = [], r = v => Math.round(v * 10) / 10;
+  for (let k = 0; k <= n; k++) { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; pts.push([r(cx + r1 * Math.cos(a)), r(cy + r1 * Math.sin(a))]); }
+  for (let k = n; k >= 0; k--) { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; pts.push([r(cx + r0 * Math.cos(a)), r(cy + r0 * Math.sin(a))]); }
+  return pts;
+}
+
+// Seawolves Village (opened 2025). From the architect's rendering: seven 3-storey modular bars, A to G, navy siding with white trim,
+// pale grey low-pitched roofs, a lettered stair box at one end of each, and a lawn courtyard with umbrellas and a soccer goal.
+// The aerial predates it and OSM maps only the outline of the whole site, so the layout is estimated.
+// [letter, centre x, centre y, length, bearing]
+const VILLAGE = [['A', 1265, 487, 46, 9], ['B', 1262, 517, 46, 9], ['C', 1258, 547, 40, 9], ['D', 1275, 350, 48, 9], ['E', 1290, 381, 66, 9], ['F', 1282, 411, 66, 9], ['G', 1229, 393, 40, 99]];
+const villageParts = [], villageSigns = [];
+for (const [L, x, y, len, deg] of VILLAGE) {
+  const a = deg * Math.PI / 180, bx = x + (len / 2 + 3) * Math.cos(a), by = y + (len / 2 + 3) * Math.sin(a);
+  villageParts.push({ s: L === 'F' ? 'seawolvesmain' : 'seawolves', h: 10.5, c: 'b9bdc1', roof: { t: 'gable', h1: 12.6 }, poly: rect(x, y, len, 14, deg) });
+  villageParts.push({ s: 'seawolvesstair', h: 11.8, c: 'c4c7ca', poly: rect(bx, by, 6, 6, 9) });
+  villageSigns.push({ text: [L], x: +(bx - .5).toFixed(1), y: +(by + 3).toFixed(1), up: 7.6, fg: '#ffffff', bg: '#26324f' });
+}
+villageSigns.push({ text: ['SEAWOLVES', 'VILLAGE'], x: 1282.5, y: 418.7, up: 4.3, fg: '#ffffff', bg: '#26324f' });
+
+// Tabler Quad residence hall (opening 2030, PageThink). [src] 4 storeys, a West and an East Wing and a 5,000 sq ft commons.
+// From the rendering: tan brick, a cream band at every floor, cream parapet, glass stair slots, and a one-storey glass and cedar
+// pavilion in front. The wings follow the curve of the OSM outline; the split between them is a guess.
+const TABLER = [742, 1625];
+
 // ---- Buildings modelled from photos --------------------------------------------------------------
 // A building listed here keeps its OSM footprint for collision and naming, but is drawn as these parts.
 // poly: metres from the NW corner (same units as ?x=&y=). h: height in metres. c: roof color.
@@ -79,6 +115,12 @@ export const PARTS = {
     { s: 'vestibule', h: 6.4, c: 'a9a7a5', poly: [[1298.6, 879.4], [1308.2, 879.4], [1308.2, 884.6], [1298.6, 884.6]] },
   ],
   // Photo: Roth Cafe from the entrance bridge. Roof shapes and most heights from LiDAR.
+  'Seawolves Village': villageParts,
+  'Tabler Quad New Residential Hall': [
+    { s: 'tablerhall', h: 15, c: 'c8c0b0', poly: arc(...TABLER, 56, 74, 196, 265, 7) },
+    { s: 'tablerhall', h: 15, c: 'c8c0b0', poly: arc(...TABLER, 56, 74, 270, 334, 7) },
+    { s: 'tablerglass', h: 5.6, c: '8f8a84', poly: arc(...TABLER, 37, 57, 250, 286, 4) },
+  ],
   'Roth Cafe': [
     { s: 'roth', h: 7.5, c: '6c6e73', poly: [[1077, 1575], [1105.5, 1578], [1102.9, 1588.7], [1100.9, 1603.7], [1092.3, 1602.6], [1092, 1605], [1082.4, 1603.4], [1082.8, 1600.7], [1073.8, 1599.4], [1076.1, 1583.9]] },
     { s: 'roth', h: 9.5, c: '85878c', roof: { t: 'gable', h1: 13.5 }, poly: [[1078.2, 1561.9], [1107, 1565.8], [1105.3, 1578.2], [1076.5, 1574.3]] },
@@ -89,14 +131,35 @@ export const PARTS = {
 };
 // Lettering on a facade: x, y = foot of the wall it hangs on, up = metres above the ground (bottom edge).
 export const SIGNS = [
+  ...villageSigns,
   { text: ['EAST SIDE', 'DINING'], x: 1303.4, y: 884.8, up: 2.7, fg: '#5d5653', bg: '#b5b1ad' },
   { text: ['ROTH CAFE'], x: 1070.6, y: 1586.6, up: 4.7, fg: '#17181c', bg: '#f3f2ec', tiles: true },
 ];
 // Free-standing things from the photos. `fill` scatters them over a named or numbered OSM area.
 export const PROPS = [
+  { t: 'umbrellaPink', fill: [[1256, 431], [1299, 436], [1296, 462], [1253, 457]], gap: 7.5 },
+  { t: 'goal', x: 1203, y: 444 },
+  ...[733, 736, 745.5, 748.5].map(x => ({ t: 'shrub', x, y: 1592 + Math.abs(x - 741) * .1 })),
   { t: 'umbrella', fill: 839169181, gap: 5.2 },
   { t: 'planter', x: 1291, y: 899 }, { t: 'shrub', x: 1294.5, y: 901 }, { t: 'shrub', x: 1288, y: 901.5 }, { t: 'shrub', x: 1297, y: 898 },
   { t: 'bikeRack', x: 1295, y: 883 }, { t: 'hallSign', x: 1296.5, y: 876 },
+];
+// Building footprints that outline a whole site: drawn by their parts, but you can walk between them.
+export const OPEN = ['Seawolves Village', 'Tabler Quad New Residential Hall'];
+// Ground that OSM does not have yet. AREAS: { k: area kind, poly }. PATHS: { k: way kind, w: width, p: points }.
+export const AREAS = [
+  { k: 'grass', poly: [[701, 1621], [709, 1615], [733, 1606], [754, 1605], [775, 1610], [790, 1616], [810, 1594], [806, 1584], [796, 1568], [782, 1557], [762, 1550], [740, 1549], [707, 1556], [692, 1566], [681, 1578], [670, 1606], [680, 1611]] },
+  { k: 'grass', poly: [[1192, 425], [1306, 428], [1301, 470], [1186, 460]] },
+];
+export const PATHS = [
+  { k: 'footway', w: 4, p: [[740.5, 1589], [741, 1610]] },
+  { k: 'footway', w: 3, p: [[1186, 464], [1300, 474], [1318, 478]] },
+  { k: 'footway', w: 3, p: [[1236, 497], [1305, 508]] },
+  { k: 'footway', w: 3, p: [[1232, 527], [1298, 537]] },
+  { k: 'footway', w: 3, p: [[1244, 361], [1330, 374]] },
+  { k: 'footway', w: 3, p: [[1244, 389], [1342, 404]] },
+  { k: 'footway', w: 3, p: [[1244, 361], [1244, 464]] },
+  { k: 'footway', w: 3, p: [[1300, 474], [1306, 432], [1335, 403]] },
 ];
 // Corrections to single OSM ways, by id.
 export const WAYS = { 838045251: { k: 'deck', w: 4 } }; // the timber bridge to Roth Cafe

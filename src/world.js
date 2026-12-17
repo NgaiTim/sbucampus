@@ -51,7 +51,7 @@
   function addBuilding(b, i) {
     const r = b.r.map(px), bb = box(r), H = Math.round(b.h / 10 * V);
     const o = { s: b.s, n: b.n || '', c: hex('#' + b.c), r, bb, H, seed: i * 7 + 3, walls: [] };
-    o.low = b.s === 'bridge' ? 12 : b.s === 'shelter' ? Math.round(2.3 * V) : 0; o.th = b.th ? Math.max(2, Math.round(b.th / 10 * V)) : 0; o.solid = !o.low && !o.th;
+    o.low = b.s === 'bridge' ? 12 : b.s === 'shelter' ? Math.round(2.3 * V) : 0; o.th = b.th ? Math.max(2, Math.round(b.th / 10 * V)) : 0; o.solid = !o.low && !o.th && b.v !== 2; // v 2: a whole site, walkable between its parts
     o.ghost = !!b.v; o.piece = !!b.p; o.green = b.roof?.t === 'green'; if (b.roof?.h1) { o.roof = b.roof; o.H1 = b.roof.h1 / 10 * V; } // ghost: footprint only, drawn by its pieces
     const peak = Math.max(H, o.H1 || 0);
     if (!o.ghost) for (const q of r) for (let k = 0; k + 3 < q.length; k += 2) {

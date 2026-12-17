@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SIZE, project } from './area.mjs';
 import { readTiff } from './tiff.mjs';
-import { HEIGHT, STYLE, LANDMARKS, PARTS, SIGNS, PROPS, WAYS } from './overrides.mjs';
+import { HEIGHT, STYLE, LANDMARKS, PARTS, SIGNS, PROPS, WAYS, OPEN, AREAS, PATHS, SKIP } from './overrides.mjs';
 
 const C = f => path.join(import.meta.dirname, 'cache', f);
 const [W, H] = SIZE;
@@ -95,6 +95,9 @@ function areaKind(t) {
   if (t.man_made === 'bridge') return null;
   return null;
 }
+// Sites drawn from renderings replace whatever OSM still has inside them (old courts, for instance).
+const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+const sites = els.filter(e => e.tags?.building && OPEN.includes(e.tags.name)).flatMap(e => rings(e).slice(0, 1));
 const ORDER = ['grass', 'wood', 'basin', 'garden', 'pitch', 'sand', 'dirt', 'water', 'track', 'turf-soccer', 'turf-football', 'court-tennis', 'court-basketball', 'parking', 'road', 'plaza', 'space', 'bleachers', 'fountain'];
 for (const e of els) {
   const t = e.tags; if (!t || e.type === 'node' || t.building || t['building:part'] || t.tunnel) continue;
@@ -103,9 +106,11 @@ for (const e of els) {
   const kind = areaKind(t); if (!kind) continue;
   const rs = rings(e); if (!rs.length) continue;
   const b = bbox(rs.flat()); if (b[2] < 0 || b[3] < 0 || b[0] > W || b[1] > H) continue;
+  if (/court|pitch|turf/.test(kind) && sites.some(r => inRing(r, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2))) continue;
   out.areas.push({ k: kind, r: rs.map(dm), z: ORDER.indexOf(kind), a: area(rs[0]), ...(t.name ? { n: t.name } : {}) });
   if (!['grass', 'wood', 'garden', 'basin', 'plaza'].includes(kind)) fill(rs, (x, y, i) => { noTree[i] = 1; });
 }
+for (const a of AREAS) { const r = [...a.poly, a.poly[0]]; out.areas.push({ k: a.k, r: [dm(r)], z: ORDER.indexOf(a.k), a: area(r) }); }
 // Bigger areas first inside a layer, so that a lawn in a wood is drawn on top of the wood.
 out.areas.sort((a, b) => (a.z <= 1 && b.z <= 1 ? 0 : a.z - b.z) || b.a - a.a);
 for (const a of out.areas) { delete a.z; delete a.a; }
@@ -136,6 +141,7 @@ for (const e of els) {
   out.ways.push(o);
   if (!tun && !['fence', 'wall', 'hedge'].includes(k)) strokeBlock(pts, w / 2 + .6);
 }
+for (const p of PATHS) { out.ways.push({ k: p.k, w: Math.round(p.w * 10), p: dm(p.p) }); strokeBlock(p.p, p.w / 2 + .6); }
 const WZ = ['rail', 'track', 'path', 'service', 'street', 'road', 'footway', 'cycleway', 'steps', 'zebra', 'crossing', 'deck', 'hedge', 'fence', 'wall'];
 out.ways.sort((a, b) => WZ.indexOf(a.k) - WZ.indexOf(b.k));
 
@@ -147,6 +153,7 @@ for (const e of els) {
   if (!t.building && !part) continue;
   const rs = rings(e); if (!rs.length) continue;
   const b = bbox(rs.flat()); if (b[2] < 0 || b[3] < 0 || b[0] > W || b[1] > H) continue;
+  if (SKIP.includes(t.name)) continue;
   const name = HOUSE.has(t.building) ? '' : (t.name || '');
   const isHouse = HOUSE.has(t.building) || t.building === 'yes' && !t.name && area(rs[0]) < 260;
   const hs = [], col = [[], [], []]; let cells = 0;
@@ -167,7 +174,7 @@ for (const e of els) {
   if (name && style !== 'shelter') o.n = name;
   if (part) o.part = 1;
   if (PARTS[name]) { // keep the footprint for collision and naming, draw the parts instead
-    o.v = 1; out.buildings.push(o);
+    o.v = OPEN.includes(name) ? 2 : 1; out.buildings.push(o);
     for (const p of PARTS[name]) {
       const ring = [...p.poly, p.poly[0]]; fill([ring], (x, y, i) => { noTree[i] = 1; });
       out.buildings.push({ p: 1, h: Math.round(p.h * 10), s: p.s, c: p.c, r: [dm(ring)], ...(p.thick ? { th: Math.round(p.thick * 10) } : {}), ...(p.roof ? { roof: { ...p.roof, ...(p.roof.h1 ? { h1: p.roof.h1 * 10 } : {}), ...(p.roof.a ? { a: dm([p.roof.a]), b: dm([p.roof.b]) } : {}) } } : {}) });
@@ -205,8 +212,8 @@ out.signs = SIGNS.map(s => ({ ...s, x: Math.round(s.x * 10), y: Math.round(s.y *
 out.props = [];
 for (const p of PROPS) {
   if (!p.fill) { out.props.push({ t: p.t, p: dm([[p.x, p.y]]) }); continue; }
-  const e = els.find(e => e.id === p.fill || e.tags?.name === p.fill); if (!e) { console.warn('prop area not found:', p.fill); continue; }
-  const r = e.geometry.map(pt), b = bbox(r), hit = new Set(); fill([r], (x, y) => hit.add(y * W + x)); let n = 0;
+  const e = Array.isArray(p.fill) ? { geometry: [...p.fill, p.fill[0]] } : els.find(e => e.id === p.fill || e.tags?.name === p.fill); if (!e) { console.warn('prop area not found:', p.fill); continue; }
+  const r = Array.isArray(p.fill) ? e.geometry : e.geometry.map(pt), b = bbox(r), hit = new Set(); fill([r], (x, y) => hit.add(y * W + x)); let n = 0;
   for (let y = b[1] + 1.8; y < b[3]; y += p.gap * .8, n++) for (let x = b[0] + (n % 2) * p.gap / 2; x < b[2]; x += p.gap) if ([[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1]].every(([a, c]) => hit.has(((y + c) | 0) * W + ((x + a) | 0)))) out.props.push({ t: p.t, p: dm([[x, y]]) });
   strokeBlock(r, 2); fill([r], (x, y, i) => { noTree[i] = 1; });
 }

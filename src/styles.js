@@ -53,8 +53,27 @@
     roth(b, u, v, L, H) { const w = punched(u, v, L, H, 22, 4, 18, .35, .8); if (v > H - 3) return c(120, 112, 100); if (w.f > 0 && w.ok) return w.bu % 5 < 1 ? c(52, 52, 56) : win(w.id * 3 + (w.bu / 5 | 0), w.f, w.top, b.seed, .7); return hash(u / 30 | 0, 1, b.seed) < .25 ? (u % 3 < 1 ? c(158, 138, 108) : c(182, 160, 128)) : brick(c(156, 118, 96), u, v, b.seed); },
     rothentry(b, u, v, L, H) { if (u < 7 || u > L - 5) return u % 3 < 1 ? c(158, 138, 108) : c(188, 166, 134); if (v > H - 2) return c(70, 66, 64); if (Math.abs(u - L * .62) < 5 && v < 11) return Math.abs(u - L * .62) < .6 ? c(90, 92, 96) : c(54, 66, 78, F.WINDOW); if (u < L * .46 && u > 9 && v > 8 && v < 17) { const row = v - 9; if (row % 3 < 2 && (u | 0) % 4) return row < 2 ? c(74, 168, 84) : row < 5 ? c(240, 240, 236) : c(236, 106, 44); } return u % 8 < 1 || v % 9 < 1 ? c(36, 36, 40) : c(48, 60, 70, F.WINDOW); },
     canopy() { return c(58, 54, 52); },
+    // Seawolves Village (rendering): navy lap siding, white corner trim, fascia and window frames
+    seawolves(b, u, v, L, H) {
+      const white = c(238, 238, 234); if (u < 2 || u >= L - 2 || v > H - 2.5) return white; if (v < 2) return c(112, 116, 122);
+      const w = punched(u, v, L, H, 14, 4, 10, .3, .76); if (w.ok) return win(w.id, w.f, w.top, b.seed, .55);
+      if (w.id >= 0 && w.id < Math.floor(L / 14) && w.bu >= 3 && w.bu < 11 && w.fv >= .3 * w.fh - 1 && w.fv < .76 * w.fh + 1) return white;
+      return v % 3 < 1 ? c(36, 48, 80) : c(46, 61, 99);
+    },
+    seawolvesmain(b, u, v, L, H) { const d = Math.abs(u - L / 2); if (d < 4 && v < 9.5) return d > 3 || v > 8.5 ? c(238, 238, 234) : c(172, 34, 42); return T.seawolves(b, u, v, L, H); },
+    seawolvesstair(b, u, v, L, H) { const d = Math.abs(u - L / 2); if (u < 2 || u >= L - 2 || v > H - 3) return c(238, 238, 234); if (d < 4 && v < 10) return d > 3 || v > 9 ? c(238, 238, 234) : c(54, 68, 84, F.WINDOW); return v % 3 < 1 ? c(36, 48, 80) : c(46, 61, 99); },
+    // Tabler residence hall (rendering): tan brick, cream band at every floor, cream parapet, recessed paired windows, glass stair slots
+    tablerhall(b, u, v, L, H) {
+      const cream = c(232, 222, 196); if (v > H - 3) return cream; if (v < 3) return c(176, 160, 134);
+      const slot = (u + b.seed % 40) % 96; if (slot < 7) return slot < 1 || slot >= 6 ? cream : win(9000 + (u / 96 | 0), v / 6 | 0, v % 13 < 2, b.seed, .9);
+      const w = punched(u, v, L, H, 16, 3, 13, .28, .82); if (w.fv < 1.3 && w.f > 0) return cream;
+      if (w.ok) return w.bu >= 7.5 && w.bu < 8.5 ? c(90, 84, 78) : win(w.id, w.f, w.top, b.seed, .55);
+      if (w.id >= 0 && w.id < Math.floor(L / 16) && w.bu >= 2 && w.bu < 14 && w.fv >= .28 * w.fh - 1 && w.fv < .82 * w.fh) return c(150, 130, 104);
+      return brick(c(206, 182, 146), u, v, b.seed);
+    },
+    tablerglass(b, u, v, L, H) { if (v > H - 2.5) return c(92, 70, 52); if (v < 1.5) return c(150, 140, 128); if (u % 10 < 1 || v > 13 && v < 14.5) return c(96, 72, 54); if ((u / 10 | 0) % 5 === 2) return v % 3 < 1 ? c(150, 96, 58) : c(182, 122, 74); return c(66, 88, 104, F.WINDOW); },
     shelter() { return c(70, 74, 80); },
   };
   S.facade = (b, u, v, L, H) => (T[b.s] || T.brick)(b, u | 0, v, L, H);
-  S.blank = { esd: c(48, 54, 66), fascia: c(128, 110, 100), vestibule: c(170, 166, 162), chavezbrick: c(190, 114, 80), chavez: c(190, 114, 80), roth: c(156, 118, 96), rothentry: c(186, 164, 132), canopy: c(58, 54, 52), brick: c(158, 82, 64), quad: c(168, 100, 74), ironspot: c(104, 66, 60), cedar: c(182, 116, 66), wang: c(174, 74, 56), modern: c(172, 96, 76), glass: c(150, 166, 174), tower: c(122, 114, 106), rec: c(82, 84, 90), tan: c(202, 178, 142), house: c(214, 206, 190), shed: c(166, 144, 120), metal: c(186, 192, 194), construction: c(172, 166, 156), nobel: c(200, 200, 198), wangtower: c(230, 230, 222) };
+  S.blank = { seawolves: c(46, 61, 99), seawolvesmain: c(46, 61, 99), seawolvesstair: c(46, 61, 99), tablerhall: c(206, 182, 146), tablerglass: c(96, 72, 54), esd: c(48, 54, 66), fascia: c(128, 110, 100), vestibule: c(170, 166, 162), chavezbrick: c(190, 114, 80), chavez: c(190, 114, 80), roth: c(156, 118, 96), rothentry: c(186, 164, 132), canopy: c(58, 54, 52), brick: c(158, 82, 64), quad: c(168, 100, 74), ironspot: c(104, 66, 60), cedar: c(182, 116, 66), wang: c(174, 74, 56), modern: c(172, 96, 76), glass: c(150, 166, 174), tower: c(122, 114, 106), rec: c(82, 84, 90), tan: c(202, 178, 142), house: c(214, 206, 190), shed: c(166, 144, 120), metal: c(186, 192, 194), construction: c(172, 166, 156), nobel: c(200, 200, 198), wangtower: c(230, 230, 222) };
 })();

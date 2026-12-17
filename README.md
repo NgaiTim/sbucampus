@@ -22,7 +22,7 @@ For testing, jump anywhere with `index.html?play=1&x=1436&y=1070&season=spring&h
 | USGS LiDAR, Long Island 2014 | building heights, position and height of about 39,000 trees |
 | USGS 3DEP elevation | hill shading, altitude, walking speed on slopes |
 | USGS NAIP aerial imagery | roof colors; removing trees cleared since 2014 |
-| Your photos | East Side Dining, Roth Cafe |
+| Your photos and renderings | East Side Dining, Roth Cafe, Seawolves Village, Tabler Quad residence hall |
 
 Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). Keep the on-screen credit. USGS data is public domain. Fonts: Pixelify Sans and VT323, SIL OFL (licenses in `assets/`).
 
@@ -32,6 +32,7 @@ Photos taken facing north match the game camera, which looks north, so the walls
 
 1. In `tools/overrides.mjs`, add the building's OSM name to `PARTS`. Its footprint is kept for collision and naming, and is drawn as the parts you list: low wings, towers, sloped roofs (`wedge`, `hip`, `gable`) and overhangs (`thick`).
 2. Get outlines from the aerial photo, in metres. `?x=&y=` and the game's minimap use the same units.
+   `rect()` and `arc()` at the top of the parts section make rectangles and curved wings. If the OSM outline covers a whole site rather than one building, add its name to `OPEN` so you can walk between the parts, and use `AREAS` and `PATHS` for lawns and paths OSM does not have yet.
 3. Add lettering to `SIGNS` and furniture to `PROPS`. To fix a single path, add its OSM way id to `WAYS`.
 4. If it needs a new wall pattern, add a function to `src/styles.js`.
 5. Run `npm run build` in `tools/`.
@@ -39,8 +40,9 @@ Photos taken facing north match the game camera, which looks north, so the walls
 ## Known guesses
 
 - **Matched to photos.** East Side Dining and Roth Cafe.
+- **Matched to renderings.** Seawolves Village and the Tabler Quad residence hall. The aerial photo predates both and OSM maps only the outline of each site, so where each building stands is estimated. For Tabler, the four storeys, the two wings and the commons follow the builder's project page; the rest comes from the rendering.
 - **Facades.** Only lines marked `[src]` in `tools/overrides.mjs` follow a published description. The other materials and all window layouts are guesses until checked against photos.
-- **Newer buildings.** Anything built after the 2014 LiDAR has a hand-entered height in the same file.
+- **Newer buildings.** Anything built after the 2014 LiDAR has a hand-entered height in the same file. Buildings OSM lists that are not built yet go in `SKIP` (currently the New Engineering Building), and the site shows its trees instead.
 - **Trees.** Fall colors and most evergreens are random. Trees removed or planted since 2014 will be wrong.
 - **Wang Center tower.** Its height is published; its exact spot on the roof is not mapped.
 - **Class dash.** The pairing of courses with buildings is invented.
