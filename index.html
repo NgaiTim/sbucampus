@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seawolf Sim: Stony Brook University</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Campus view"></canvas>
+
+<div id="hud" hidden>
+  <div id="where" class="panel"><b id="place"></b><span id="clock"></span><span id="inside"></span></div>
+  <button id="mini" class="panel" aria-label="Open map (M)"><canvas width="132" height="132"></canvas><span id="elev"></span></button>
+  <div id="task" class="panel" hidden></div>
+  <div id="prompt" class="panel" hidden></div>
+  <nav id="bar">
+    <button data-do="map"><kbd>M</kbd>Map</button>
+    <button data-do="klass"><kbd>C</kbd>Class dash</button>
+    <button data-do="passport"><kbd>J</kbd>Passport <i id="count"></i></button>
+    <button data-do="bike"><kbd>B</kbd>Bike</button>
+    <button data-do="fly"><kbd>F</kbd>Fly</button>
+    <button data-do="looks"><kbd>P</kbd>Character</button>
+    <button data-do="settings"><kbd>O</kbd>Options</button>
+  </nav>
+</div>
+<div id="toast" role="status"></div>
+
+<section id="title">
+  <h1>Seawolf Sim</h1>
+  <p>Stony Brook University, drawn from real maps, elevation and LiDAR.</p>
+  <button id="start" class="go" disabled>Building campus…</button>
+  <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Shift</kbd> run <kbd>F</kbd> fly. Or hold the mouse or a finger where you want to go.</p>
+</section>
+
+<section id="sheet" class="panel" hidden><header><h2></h2><button id="close" aria-label="Close">Close</button></header><div id="body"></div></section>
+
+<footer id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Terrain, LiDAR, imagery: USGS. Unofficial fan project.</footer>
+
+<script src="data/campus.js"></script>
+<script src="src/util.js"></script>
+<script src="src/styles.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/people.js"></script>
+<script src="src/world.js"></script>
+<script src="src/map.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>

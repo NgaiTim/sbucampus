@@ -1,0 +1,7 @@
+{
+  "name": "sbu-campus-data-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "fetch": "node fetch.mjs", "build": "node build.mjs" },
+  "dependencies": { "laz-perf": "0.0.7" }
+}
