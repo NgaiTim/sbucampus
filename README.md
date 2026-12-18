@@ -16,6 +16,8 @@ A pixel-art walk around Stony Brook University that runs in the browser. Unoffic
 
 For testing, jump anywhere with `index.html?play=1&x=1436&y=1070&season=spring&hour=20`. `x` and `y` are metres from the north-west corner.
 
+In spring, from 10 AM to 5 PM, the Roth Regatta is on: cardboard boats race from the south end of Roth Pond to the finish banner at the north end, in two-minute heats while crowds watch from the banks. Try `index.html?play=1&season=spring&hour=12&x=1096&y=1505`.
+
 ## Where the campus comes from
 
 | Source | Used for |
@@ -57,6 +59,7 @@ Photos taken facing north match the game camera, which looks north, so the walls
 | `src/styles.js` | facade patterns, one function per style |
 | `src/sprites.js` | trees, vehicles, props and sign lettering, all drawn in code |
 | `src/people.js` | characters and the wardrobe |
+| `src/regatta.js` | the Roth Regatta: course, heats, crowd and banner |
 | `src/game.js` | camera, lighting, people, traffic, input, quests, panels |
 | `src/map.js` | full map and minimap |
 | `tools/overrides.mjs` | **edit this to correct a building**: height, style, landmark text |

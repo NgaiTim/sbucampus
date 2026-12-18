@@ -67,6 +67,22 @@
   S.umbrella = fromText(['.......k.......', '.....RrrrR.....', '...RrrRrrRrrR..', '..RrrrRrrrRrrR.', '.RrrrrRrrrrRrrR', '.q.qrrqrrrqrrq.', '.......k.......', '.......k.......', '...uuuuuuuuu...', '..u...uuu...u..', '..u....u....u..'], { k: hex('#d8d4cc'), R: hex('#c93a40'), r: hex('#ee5d62'), q: hex('#a82c33'), u: hex('#b32026') });
   S.umbrellaPink = fromText(['.......k.......', '.....RrrrR.....', '...RrrRrrRrrR..', '..RrrrRrrrRrrR.', '.RrrrrRrrrrRrrR', '.q.qrrqrrrqrrq.', '.......k.......', '.......k.......', '...uuuuuuuuu...', '..u...uuu...u..', '..u....u....u..'], { k: hex('#d8d4cc'), R: hex('#d95577'), r: hex('#f285a0'), q: hex('#b23e5e'), u: hex('#b32026') });
   S.goal = fromText(['kkkkkkkkkkkkkkkk', 'kn.n.n.n.n.n.n.k', 'k.n.n.n.n.n.n.nk', 'kn.n.n.n.n.n.n.k', 'k.n.n.n.n.n.n.nk', 'kn.n.n.n.n.n.n.k', 'k.n.n.n.n.n.n.nk', 'k..............k'], { k: hex('#f4f4f0'), n: hex('#c9cbc6') });
+  // Roth Regatta (spring): cardboard boats seen from behind and above, bow towards the camera. o rim, i deck, s hull side.
+  {
+    const HULL = ['...ooooooo...', '..oiiiiiiio..', '.oiiiiiiiiio.', '.oiiiiiiiiio.', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', 'oiiiiiiiiiiio', '.oiiiiiiiiio.', '.oiiiiiiiiio.', '..oiiiiiiio..', '...oiiiiio...', '....ooooo....', '...sssssss...', '....sssss....'];
+    const boat = (pal, stripes = [], side) => fromText(HULL.map((r, y) => stripes.includes(y) ? r.replace(/i/g, 't') : y >= 19 && side ? side[y - 19] : r), pal);
+    S.boats = {
+      card: boat({ o: hex('#8a6a3e'), i: hex('#c9a46a'), s: hex('#a8834e'), t: hex('#9aa0a6') }, [5, 11]),
+      tape: boat({ o: hex('#6f7478'), i: hex('#c3c7ca'), s: hex('#9aa0a4'), t: hex('#d7dadc'), r: hex('#b3262c'), k: hex('#202226') }, [4, 8, 12], ['...rrkkkrr...', '....rkkkr....']),
+      asme: boat({ o: hex('#b89a16'), i: hex('#e8cf3a'), s: hex('#d4b923'), t: hex('#7fb04a'), b: hex('#2a5fa8') }, [9], ['...bsbsbsb...', '....sssss....']),
+      dragon: boat({ o: hex('#3f6f9a'), i: hex('#8fb6d8'), s: hex('#6f9cc4'), p: hex('#f08ab0') }, [], ['...spspsps...', '....spsps....']),
+      wolf: boat({ o: hex('#7a0d12'), i: hex('#c0262e'), s: hex('#990000'), t: hex('#f4f4f0') }, [7, 13], ['...sssssss...', '....sssss....']),
+    };
+    S.dragonHead = fromText(['..bbb..', '.bbbbb.', '.bkbkb.', '.bbbbb.', '..bbp..', '..bb...', '..bb...', '...bb..', '...bb..', '..bb...', '..bb...'], { b: hex('#5d93c4'), k: hex('#1b2230'), p: hex('#f08ab0') });
+    S.redFin = fromText(['rr.....', 'rrr....', '.rrr...', '.rRrr..', '..rRrr.', '..rrRrr', '...rrrr'], { r: hex('#c0392b'), R: hex('#8e2a20') });
+    S.cardWall = fromText(['.ccccccccc.', 'ccttttttccc', 'cccccccccc.', 'cc.cccc.ccc', 'ccccccccccc', 'cccttttttcc', 'ccccccccccc', 'ccccccccccc'], { c: hex('#b8925a'), t: hex('#9aa0a6') });
+    S.tent = fromText(['......rrrr......', '...rrrRrrRrrr...', '.rrRrrRrrRrrRrr.', 'rrrRrrRrrRrrRrrr', 'RRRRRRRRRRRRRRRR', 'wwwwwwwwwwwwwwww', 'w..............w', 'w..............w', 'w..............w', 'w..............w', 'w..............w', 'w..............w', 'w..............w'], { r: hex('#c8242c'), R: hex('#a01820'), w: hex('#e6e6e2') });
+  }
   S.shrub = fromText(['..aab...', '.aabbab.', 'abbabbbc', 'bbabbbcc', '.bcccc..'], { a: hex('#7fa64a'), b: hex('#5c8a3c'), c: hex('#3c6430') });
   S.planter = fromText(['...r..r..r..r...', '..rrrrrrrrrrrr..', '...r..r..r..r...', '..rrrrrrrrrrrr..', '.ogrggrggrggrgg.', 'zggggogggggogggz', 'zmmmmmmmmmmmmmmz', '.zzzzzzzzzzzzzz.'], { r: hex('#c2403c'), g: hex('#4f8a3e'), o: hex('#f0962e'), z: hex('#b9bec4'), m: hex('#8f959c') });
   S.hallSign = fromText(['kkkkk', 'kwwkk', 'kkwwk', 'kwwkk', 'kkwwk', 'kwwkk', 'kkwwk', 'kwwkk', 'kkkkk', 'kkkkk', 'kkkkk'], M);

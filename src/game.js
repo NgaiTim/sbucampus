@@ -129,6 +129,34 @@
     if (!back) cape(); blit(s, x, y, 0, true); if (back) cape();
   }
 
+  // Roth Regatta, spring daytime only (positions come from regatta.js)
+  const upper = new Map(); // rowers, cut off at the waist to sit in a boat, by seed
+  const torso = k => { let t = upper.get(k); if (!t) { const s = S.randomPerson(k).up[0], h = Math.min(s.h, 10); upper.set(k, t = { w: s.w, h, ax: s.ax, ay: h - 1, d: s.d.subarray(0, s.w * h) }); } return t; };
+  function regatta() {
+    const R = S.regatta, bn = R.banner, WAKE = hex('#e8f2f4'), SHAFT = hex('#6b4a2c'), BLADE = hex('#f0c419'), POLE = hex('#3a3b40'), ROPE = hex('#e8e4dc');
+    for (const t of R.tents()) blit(S.tent, t.x, t.y);
+    for (const c of R.crowd()) { if (Math.abs(c.x - me.x) > vw || Math.abs(c.y - me.y) > vh) continue; const cheer = Math.sin(time * 6 + c.k * 1.7) > .55 ? 1 : 0; shadowDot(c.x, c.y, 4); blit(c.s[c.dir][0], c.x, c.y, cheer); }
+    for (const b of R.boats(time)) {
+      if (b.moving) for (let k = 0; k < 9; k++) { const w = (time * 3 + hash(k, b.seed)) % 1; dot(b.x + (hash(k, b.seed, 2) - .5) * 12 * (1 + w), b.y + 2 + w * 14 + (k & 1) * 2, WAKE, b.y + 2 + w * 14); }
+      // everything aboard is drawn at the boat's own depth and lifted into place, so the hull does not hide it
+      const d = b.y + 1;
+      blit(S.boats[b.kind], b.x, b.y);
+      if (b.kind === 'card') blit(S.cardWall, b.x, d, 15);
+      if (b.kind === 'dragon') blit(S.dragonHead, b.x - 1, d, 17);
+      if (b.kind === 'asme') blit(S.redFin, b.x + 3, d, 3);
+      for (let j = b.crew - 1; j >= 0; j--) {
+        const up = 7 + j * 6, ph = Math.sin(time * (b.moving ? 5 : 1.5) + j * 2.1 + b.seed), side = (j + (ph > 0 ? 0 : 1)) % 2 ? 1 : -1, sy = b.y - up;
+        blit(torso(b.seed + j), b.x, d, up);
+        for (let q = 0; q < 6; q++) dot(b.x + side * (3 + q), sy - 6 + q * (1.4 + ph * .6), SHAFT, d);
+        for (let q = 0; q < 3; q++) dot(b.x + side * (8 + (q & 1)), sy + 1 + ph * 3 + (q >> 1), BLADE, d);
+      }
+    }
+    for (const px of [bn.l, bn.r]) for (let h = 0; h < bn.pole; h++) dot(px, bn.y - h, POLE, bn.y);
+    const bl = bn.x - bn.s.ax, br = bl + bn.s.w;
+    for (const [a, b2] of [[bn.l, bl], [br, bn.r]]) for (let x = Math.min(a, b2); x <= Math.max(a, b2); x++) { const t = (x - a) / (b2 - a), sag = Math.sin(t * Math.PI) * 3; dot(x, bn.y - S.lerp(bn.pole - 1, bn.up + bn.s.h - 1, t) + sag, ROPE, bn.y); }
+    blit(bn.s, bn.x, bn.y, bn.up);
+  }
+
   function render() {
     cx = Math.round(me.x) - (vw >> 1); cy = Math.round(me.y - me.alt * .6) - 8 - (vh >> 1); cx = clamp(cx, 0, W.w - vw); cy = clamp(cy, 0, W.h - vh);
     // 1. static world: copy colour + depth row by row
@@ -144,6 +172,7 @@
     for (const f of W.fountains) { if (Math.abs(f.x - me.x) > vw || Math.abs(f.y - me.y) > vh) continue; for (let k = 0; k < f.r * 5; k++) { const t = (time * .9 + hash(k, 1)) % 1, a = k * 2.399, r = t * f.r * .62, z = Math.sin(t * Math.PI) * f.r * 1.15; dot(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * .7 - z, k % 3 ? hex('#dff1f7') : hex('#a7d3e4'), f.y + Math.sin(a) * r * .7); } }
     for (const c of cars) if (c.px) blit(c.s[S.dir32(c.ang)], c.px, c.py + 4);
     for (const p of people) { const x = p.x - p.dy * p.off, y = p.y + p.dx * p.off, d = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx > 0 ? 'right' : 'left') : p.dy > 0 ? 'down' : 'up'; shadowDot(x, y, 4); blit(p.s[d][[0, 1, 0, 2][(p.step / 7 | 0) % 4]], x, y); }
+    if (S.regatta && S.regatta.on(W.season, game.hour) && S.regatta.near(me.x, me.y)) regatta();
     if (me.fly) flier(); else walker();
     if (game.goal) { const b = Math.sin(time * 5) * 2 | 0; for (let y = 0; y < 8; y++) for (let x = -7 + y; x <= 7 - y; x++) dot(game.goal.x + x, game.goal.y - 20 + y + b, y < 1 || Math.abs(x) > 6 - y ? CHEV2 : CHEV); }
     // 4. seasonal drift
