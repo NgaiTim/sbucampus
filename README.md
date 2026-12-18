@@ -2,6 +2,8 @@
 https://ngaitim.github.io/sbucampus/
 A pixel-art walk around Stony Brook University that runs in the browser. Unofficial fan project.
 
+![The Academic Mall in Seawolf Sim, with Melville Library behind](assets/screenshot.png)
+
 **To play:** open `index.html`. There is nothing to install and no server to run. To host it, upload the folder (without `tools/`) to any static host, such as GitHub Pages.
 
 | Key | Does |
@@ -22,7 +24,7 @@ For testing, jump anywhere with `index.html?play=1&x=1436&y=1070&season=spring&h
 | USGS LiDAR, Long Island 2014 | building heights, position and height of about 39,000 trees |
 | USGS 3DEP elevation | hill shading, altitude, walking speed on slopes |
 | USGS NAIP aerial imagery | roof colors; removing trees cleared since 2014 |
-| Your photos and renderings | East Side Dining, Roth Cafe, Seawolves Village, Tabler Quad residence hall |
+| Your photos and renderings | East Side Dining, Roth Cafe, West Side Dining, Seawolves Village, Tabler Quad residence hall |
 
 Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). Keep the on-screen credit. USGS data is public domain. Fonts: Pixelify Sans and VT323, SIL OFL (licenses in `assets/`).
 
@@ -39,7 +41,7 @@ Photos taken facing north match the game camera, which looks north, so the walls
 
 ## Known guesses
 
-- **Matched to photos.** East Side Dining and Roth Cafe.
+- **Matched to photos.** East Side Dining, Roth Cafe and West Side Dining. The West Side Dining photos show only the side facing West Drive, so the rest of that building is a guess.
 - **Matched to renderings.** Seawolves Village and the Tabler Quad residence hall. The aerial photo predates both and OSM maps only the outline of each site, so where each building stands is estimated. For Tabler, the four storeys, the two wings and the commons follow the builder's project page; the rest comes from the rendering.
 - **Facades.** Only lines marked `[src]` in `tools/overrides.mjs` follow a published description. The other materials and all window layouts are guesses until checked against photos.
 - **Newer buildings.** Anything built after the 2014 LiDAR has a hand-entered height in the same file. Buildings OSM lists that are not built yet go in `SKIP` (currently the New Engineering Building), and the site shows its trees instead.
